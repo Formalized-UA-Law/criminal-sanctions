@@ -41,6 +41,7 @@ EDITION_DATE = "2026-11-28"
 EXPECTED_ARTICLES = 566
 
 HEADING_RE = re.compile(r"^###### Стаття\s+(\d+(?:\s*-\s*\d+)*)\.?\s*(.*)$")
+SECTION_RE = re.compile(r"^#{1,5}\s+\S")
 PART_RE = re.compile(r"^(\d+)\\\.(?:\s|$)")
 ITEM_RE = re.compile(r"^(\d+)\)(?:\s|$)")
 LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -1251,6 +1252,11 @@ def walk(lines: list[str]) -> dict:
             pending_fine = False
             pending_payment = False
             continue
+        if SECTION_RE.match(line):
+            article = None
+            pending_fine = False
+            pending_payment = False
+            continue
         if article is None:
             continue
         is_part = PART_RE.match(line) is not None
@@ -1480,6 +1486,15 @@ def check_corpus(data: dict) -> None:
         raise ParseError("a threshold has no unit")
     if by_line(imprisonment, 10296)[0]["antecedent"]["measure"] != "restriction":
         raise ParseError("line 10296: same-term copied the wrong duration")
+    expect(imprisonment, 12321, "447", "sanction", [("range", (5, 1), (10, 1))])
+    expect(imprisonment, 12327, "447", "sanction", [("range", (7, 1), (12, 1))])
+    expect(imprisonment, 12333, "447", "sanction", [("range", (10, 1), (15, 1))])
+    expect(imprisonment, 12339, "447", "sanction", [("range", (5, 1), (10, 1))])
+    expect(lives, 12333, "447", "sanction", [("life", None, None)])
+    for name in ("imprisonment", "fines", "lives", "rates", "outside", "thresholds"):
+        leaked = [record["line"] for record in data[name] if record["line"] >= 12366]
+        if leaked:
+            raise ParseError(f"transitional provision stayed in {name}: {leaked}")
     rate_sig = [(item["line"], item["basis"], item["basisCount"], item["amount"]["num"]) for item in rates]
     if rate_sig != [(1296, "hour", 1, 1), (1296, "month", 1, 20), (1299, "day", 1, 8), (1383, "month", 1, 3)]:
         raise ParseError(f"rates {rate_sig}")

@@ -812,7 +812,6 @@ def imprisonmentMaxima : List TermCap := [
   { code := 4360200, headingOrdinal := 1, part := 1, index := 1, line := 12078, high := { num := 3, den := 1, unit := TermUnit.year }, excluded := false },
   { code := 4360200, headingOrdinal := 1, part := 2, index := 2, line := 12084, high := { num := 5, den := 1, unit := TermUnit.year }, excluded := false },
   { code := 4440000, headingOrdinal := 1, part := 2, index := 2, line := 12282, high := { num := 2, den := 1, unit := TermUnit.year }, excluded := false },
-  { code := 4470000, headingOrdinal := 1, part := 6, index := 5, line := 12447, high := { num := 5, den := 1, unit := TermUnit.year }, excluded := false },
 ]
 
 def imprisonmentMinima : List TermFloor := [
@@ -1275,7 +1274,7 @@ theorem lives_wf : livesOk lives = true := by decide
 
 theorem imprisonment_range_count : imprisonmentRanges.length = 543 := rfl
 theorem imprisonment_fixed_count : imprisonmentFixed.length = 6 := rfl
-theorem imprisonment_maximum_count : imprisonmentMaxima.length = 248 := rfl
+theorem imprisonment_maximum_count : imprisonmentMaxima.length = 247 := rfl
 theorem imprisonment_minimum_count : imprisonmentMinima.length = 6 := rfl
 theorem fine_range_count : fineRanges.length = 279 := rfl
 theorem fine_fixed_count : fineFixed.length = 0 := rfl
