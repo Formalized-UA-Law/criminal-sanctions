@@ -1,0 +1,6 @@
+name = "criminalSanctions"
+version = "0.1.0"
+defaultTargets = ["CriminalSanctions"]
+
+[[lean_lib]]
+name = "CriminalSanctions"
