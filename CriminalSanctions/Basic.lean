@@ -148,4 +148,46 @@ structure Rate where
   excluded : Bool
 deriving Repr, DecidableEq, BEq
 
+/-- Equality does not convert a year into twelve months. -/
+theorem imprisonment_eq_false_on_different_unit (a b : Term) (h : a.unit ≠ b.unit) :
+    Term.eq a b = false := by
+  rcases a with ⟨na, da, ua⟩
+  rcases b with ⟨nb, db, ub⟩
+  have hu : (ua == ub) = false := by
+    cases ua <;> cases ub <;> first | contradiction | rfl
+  unfold Term.eq
+  rw [hu]
+  cases decide (na = nb) <;> cases decide (da = db) <;> rfl
+
+/-- For every `n`, `n` years and `n * 12` months compare as the same length. -/
+theorem year_le_same_number_of_months (n : Nat) :
+    Term.le
+        { num := n, den := 1, unit := TermUnit.year }
+        { num := n * 12, den := 1, unit := TermUnit.month }
+      = true := by
+  simp [Term.le, Term.scale, Nat.mul_one]
+
+/-- For every `n`, `n * 12` months and `n` years compare as the same length. -/
+theorem months_le_same_number_of_years (n : Nat) :
+    Term.le
+        { num := n * 12, den := 1, unit := TermUnit.month }
+        { num := n, den := 1, unit := TermUnit.year }
+      = true := by
+  simp [Term.le, Term.scale, Nat.mul_one]
+
+/-- Every imprisonment length is less than or equal to itself. -/
+theorem Term.le_refl (a : Term) : Term.le a a = true := by
+  unfold Term.le
+  exact decide_eq_true (Nat.le_refl (a.num * a.scale * a.den))
+
+theorem Frac.le_refl (a : Frac) : Frac.le a a = true := by
+  unfold Frac.le
+  exact decide_eq_true (Nat.le_refl (a.num * a.den))
+
+theorem Frac.eq_false_of_num_ne (a b : Frac) (h : a.num ≠ b.num) :
+    Frac.eq a b = false := by
+  unfold Frac.eq
+  rw [decide_eq_false h]
+  rfl
+
 end CriminalSanctions
